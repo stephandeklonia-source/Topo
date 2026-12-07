@@ -136,6 +136,7 @@
   function show(name) {
     screens.forEach((s) => $("screen-" + s).classList.toggle("hidden", s !== name));
     $("topbar").classList.toggle("hidden", name === "start" || name === "end");
+    if (name !== "quiz") document.body.classList.remove("mode-hang");
     window.scrollTo(0, 0);
     if (name === "quiz" && map) setTimeout(() => map.invalidateSize(), 30);
   }
@@ -322,6 +323,7 @@
       return showIntro();
     }
     const item = list[state.q];
+    document.body.classList.toggle("mode-hang", r.key === "hang");
     state.current = { item, firstTry: true, done: false };
     $("q-progress").textContent = "Vraag " + (state.q + 1) + " / " + list.length;
     $("q-topic").textContent = state.topicId === ALL_ID ? item.topicTitle : "";
@@ -351,7 +353,10 @@
     const isLast = state.q >= state.questions[roundKey].length;
     $("btn-next").textContent = isLast ? (state.round === ROUNDS.length - 1 ? "Naar de uitslag 🏁" : "Volgende ronde ▶") : "Volgende ▶";
     $("btn-next").classList.remove("hidden");
-    setTimeout(() => $("btn-next").focus(), 30);
+    setTimeout(() => {
+      $("btn-next").focus({ preventScroll: true });
+      $("btn-next").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }, 30);
   }
 
   function feedback(html, kind) {
@@ -433,22 +438,40 @@
     );
     const keys = $("hang-keys");
     keys.innerHTML = "";
-    LETTERS.forEach((L_) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = L_;
-      b.dataset.letter = L_;
-      b.addEventListener("click", () => guessLetter(L_));
-      keys.appendChild(b);
+    // Three rows (9 / 9 / 8 letters) so the keyboard always fits the screen width.
+    [LETTERS.slice(0, 9), LETTERS.slice(9, 18), LETTERS.slice(18)].forEach((rowLetters) => {
+      const row = document.createElement("div");
+      row.className = "krow";
+      rowLetters.forEach((L_) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = L_;
+        b.dataset.letter = L_;
+        b.addEventListener("click", () => guessLetter(L_));
+        row.appendChild(b);
+      });
+      keys.appendChild(row);
     });
     $("gallows").classList.remove("dead");
-    drawHang();
     $("hang-box").classList.remove("hidden");
+    drawHang();
+  }
+
+  // Split into parts that may wrap: at spaces, and after a hyphen (Bosnië- / Herzegovina).
+  const wordParts = (word) => word.split(" ").flatMap((w) => w.split(/(?<=-)/));
+
+  // Shrink the letters of long words so the longest part fits on one line.
+  function fitHangWord() {
+    const el = $("hang-word");
+    const longest = Math.max(...wordParts(state.current.word).map((w) => w.length));
+    const width = el.clientWidth || 200;
+    const max = window.innerHeight <= 620 ? 20 : window.innerWidth <= 520 ? 24 : 28;
+    el.style.fontSize = Math.max(13, Math.min(max, Math.floor(width / (longest * 1.3)))) + "px";
   }
 
   function drawHang(reveal) {
     const c = state.current;
-    const words = c.word.split(" ");
+    const words = wordParts(c.word);
     $("hang-word").innerHTML = words
       .map(
         (w) =>
@@ -467,6 +490,7 @@
           "</span>"
       )
       .join("");
+    fitHangWord();
     $("hang-lives").textContent = String(MAX_WRONG - c.wrong);
     document.querySelectorAll("#gallows .g-part").forEach((g) => g.classList.toggle("on", Number(g.dataset.step) <= c.wrong));
   }

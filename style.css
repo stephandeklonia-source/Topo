@@ -160,23 +160,26 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .mc button:disabled { cursor: default; }
 
 /* Hangman */
-.hang { display: grid; grid-template-columns: 130px 1fr; gap: 12px 16px; align-items: center; }
+.hang { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px 16px; align-items: center; }
+.hang-right { min-width: 0; }
 #gallows { width: 130px; height: auto; }
 #gallows line, #gallows circle { stroke: var(--text); stroke-width: 6; stroke-linecap: round; fill: none; }
 #gallows .g-part { opacity: .1; transition: opacity .25s; }
 #gallows .g-part.on { opacity: 1; }
 #gallows.dead line, #gallows.dead circle { stroke: var(--red); }
-.hang-word { display: flex; flex-wrap: wrap; gap: 6px 4px; font-family: var(--font-head); font-size: 1.6rem; font-weight: 700; }
-.hang-word .w { display: flex; gap: 4px; margin-right: 12px; }
+.hang-word { display: flex; flex-wrap: wrap; gap: 6px 0.5em; font-family: var(--font-head); font-size: 1.6rem; font-weight: 700; }
+.hang-word .w { display: flex; gap: 0.15em; }
 .hang-word .ch {
-  width: 1.15em; text-align: center; border-bottom: 3px solid var(--muted); line-height: 1.25; min-height: 1.3em;
+  width: 1.1em; text-align: center; border-bottom: 3px solid var(--muted); line-height: 1.25; min-height: 1.3em;
 }
 .hang-word .ch.sym { border-bottom-color: transparent; }
 .hang-word .ch.miss { color: var(--red); }
 .hang-word .ch.got { animation: pop .25s ease-out; }
 .hang-lives { color: var(--muted); margin-top: 8px; font-weight: 700; }
-.keys { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; margin-top: 6px; }
+.keys { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; margin-top: 6px; min-width: 0; }
+.krow { display: flex; gap: 6px; justify-content: center; }
 .keys button {
+  flex: 0 1 calc((100% - 8 * 6px) / 9); min-width: 0;
   background: #0f1830; color: var(--text); border: 2px solid var(--line); border-radius: 10px;
   padding: 9px 0; font-weight: 800; font-size: 1rem;
 }
@@ -246,15 +249,40 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
   #map { height: 46vh; min-height: 260px; }
   .panel { position: static; }
   .q-text { font-size: 1.35rem; }
+  /* Hangman on phones/tablets: smaller map so the keyboard fits on screen */
+  body.mode-hang .quiz { gap: 10px; }
+  body.mode-hang #map { height: clamp(140px, 27vh, 320px); min-height: 0; }
+  body.mode-hang .panel { padding: 12px 14px; }
+  body.mode-hang .q-meta { margin-bottom: 2px; }
+  body.mode-hang .q-text { font-size: 1.15rem; margin-bottom: 8px; }
+  body.mode-hang .feedback { margin: 10px 0 8px; }
 }
 @media (max-width: 520px) {
   main { padding: 12px 16px; }
   .card { padding: 16px; }
   .logo-mini { display: none; }
-  .hang { grid-template-columns: 90px 1fr; }
-  #gallows { width: 90px; }
-  .hang-word { font-size: 1.25rem; }
-  .keys { grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .hang { grid-template-columns: 64px minmax(0, 1fr); gap: 8px 12px; }
+  #gallows { width: 64px; grid-row: 1; grid-column: 1; }
+  /* Word gets its own full-width row on phones */
+  .hang-right { display: contents; }
+  .hang-lives { grid-row: 1; grid-column: 2; align-self: center; }
+  .hang-word { grid-row: 2; grid-column: 1 / -1; justify-content: center; }
+  .hang-lives { margin-top: 4px; font-size: .9rem; }
+  .keys, .krow { gap: 5px; }
+  .keys button { flex-basis: calc((100% - 8 * 5px) / 9); padding: 10px 0; font-size: .95rem; border-radius: 8px; }
+  .topbar { padding: 8px 12px; gap: 6px; }
+  .tb-left, .tb-right { gap: 6px; }
+  .pill { font-size: .78rem; }
+  .stat { padding: 3px 8px; font-size: .9rem; }
   .end-stats { grid-template-columns: repeat(2, 1fr); }
   .big-score { font-size: 3.4rem; }
+}
+/* Very short phone screens (e.g. iPhone SE): squeeze hangman a bit more */
+@media (max-width: 900px) and (max-height: 620px) {
+  body.mode-hang #map { height: 22vh; }
+  body.mode-hang main { padding-top: 8px; }
+  body.mode-hang .q-text { font-size: 1.05rem; margin-bottom: 4px; }
+  body.mode-hang .hang { gap: 4px 12px; }
+  body.mode-hang #gallows { width: 50px; }
+  body.mode-hang .keys button { padding: 8px 0; }
 }
