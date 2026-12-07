@@ -650,7 +650,7 @@
       period: currentPeriod().key,
     };
     const scores = currentScores();
-    scores.push(entry);
+    scores.push({ ...entry, sent: false });
     storage.set(STORAGE_KEY, scores.slice(-300));
 
     const pct = correct / total;
@@ -671,10 +671,75 @@
       )
       .join("");
     $("sb-end-topic").textContent = state.topicTitle;
-    $("sb-end").innerHTML = scoreTable(state.topicId, entry.id);
-    document.querySelectorAll(".sb-period").forEach((el) => (el.textContent = periodText()));
+    endBoard = { topicId: state.topicId, highlightId: entry.id };
+    renderScoreboards();
     show("end");
     if (pct >= 0.8) confetti();
+    syncOnline();
+  }
+
+  // ---------- Online scoreboard (Google Sheets via Apps Script, see README) ----------
+  const ONLINE_URL = ((window.TOPO_CONFIG && window.TOPO_CONFIG.scoreboardUrl) || "").trim();
+  const online = { enabled: !!ONLINE_URL, status: "idle", scores: null, period: null };
+  let endBoard = null;
+  let syncing = null;
+
+  async function sendPending() {
+    const key = currentPeriod().key;
+    const all = storage.get(STORAGE_KEY, []);
+    for (const s of all.filter((x) => !x.sent && x.period === key)) {
+      const { sent, ...payload } = s;
+      const res = await fetch(ONLINE_URL, { method: "POST", body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "save failed");
+      s.sent = true;
+      storage.set(STORAGE_KEY, all);
+    }
+  }
+
+  async function loadOnline() {
+    const key = currentPeriod().key;
+    const res = await fetch(ONLINE_URL + (ONLINE_URL.includes("?") ? "&" : "?") + "period=" + encodeURIComponent(key));
+    const data = await res.json();
+    if (!data.ok || !Array.isArray(data.scores)) throw new Error(data.error || "load failed");
+    online.scores = data.scores;
+    online.period = key;
+  }
+
+  // Send scores that are not online yet, then fetch the class scoreboard.
+  function syncOnline() {
+    if (!online.enabled) return Promise.resolve();
+    if (syncing) return syncing;
+    online.status = "loading";
+    renderScoreboards();
+    syncing = sendPending()
+      .then(loadOnline)
+      .then(() => (online.status = "ok"))
+      .catch(() => (online.status = "error"))
+      .finally(() => {
+        syncing = null;
+        renderScoreboards();
+      });
+    return syncing;
+  }
+
+  function statusText() {
+    if (!online.enabled) return "Scores van dit apparaat.";
+    if (online.status === "error")
+      return "⚠️ Online scorebord niet bereikbaar. Je ziet nu alleen de scores van dit apparaat; ze worden later alsnog verstuurd.";
+    if (online.status === "loading" && !online.scores) return "🌐 Online scorebord laden…";
+    return "🌐 Online scorebord: scores van iedereen.";
+  }
+
+  function renderScoreboards() {
+    document.querySelectorAll(".sb-period").forEach((el) => (el.textContent = periodText()));
+    document.querySelectorAll(".sb-status").forEach((el) => {
+      el.textContent = statusText();
+      el.classList.toggle("warn", online.status === "error");
+    });
+    $("btn-clear").classList.toggle("hidden", online.enabled);
+    $("sb-start").innerHTML = scoreTable($("sb-filter").value, null);
+    if (endBoard) $("sb-end").innerHTML = scoreTable(endBoard.topicId, endBoard.highlightId);
   }
 
   function currentScores() {
@@ -688,8 +753,16 @@
     if (keep.length !== all.length) storage.set(STORAGE_KEY, keep);
   }
 
+  // Online scores (when available) plus this device's scores that are not online yet.
+  function scoreList() {
+    const local = currentScores();
+    if (!online.enabled || !online.scores || online.period !== currentPeriod().key) return local;
+    const ids = new Set(online.scores.map((s) => s.id));
+    return online.scores.concat(local.filter((s) => !ids.has(s.id)));
+  }
+
   function sortedScores(topicId) {
-    return currentScores()
+    return scoreList()
       .filter((s) => topicId === "" || s.topicId === topicId)
       .sort((a, b) => b.correct / b.total - a.correct / a.total || b.correct - a.correct || a.time - b.time);
   }
@@ -723,8 +796,7 @@
 
   function renderStartScoreboard() {
     purgeOldScores();
-    document.querySelectorAll(".sb-period").forEach((el) => (el.textContent = periodText()));
-    $("sb-start").innerHTML = scoreTable($("sb-filter").value, null);
+    renderScoreboards();
   }
 
   function confetti() {
@@ -785,6 +857,13 @@
       })
     );
     renderStartScoreboard();
+    syncOnline();
+    // Keep the class scoreboard fresh while the start screen is open (e.g. on the digibord).
+    if (online.enabled) {
+      setInterval(() => {
+        if (!$("screen-start").classList.contains("hidden") && !document.hidden) syncOnline();
+      }, 30000);
+    }
   }
 
   function goHome() {
@@ -793,6 +872,7 @@
     $("sb-filter").value = $("sel-topic").value;
     renderStartScoreboard();
     show("start");
+    syncOnline();
   }
 
   // ---------- Events ----------

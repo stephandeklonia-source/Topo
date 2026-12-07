@@ -109,6 +109,8 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .sb .name { font-weight: 800; overflow-wrap: anywhere; }
 .sb .sub { display: block; color: var(--muted); font-size: .78rem; font-weight: 600; }
 .sb-period { font-size: .85rem; margin: -4px 0 10px; }
+.sb-status { font-size: .8rem; margin: -6px 0 10px; color: var(--muted); }
+.sb-status.warn { color: var(--gold); }
 .sb-empty { color: var(--muted); padding: 18px 0; text-align: center; }
 
 /* ---------- Top bar ---------- */

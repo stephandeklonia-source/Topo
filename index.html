@@ -39,7 +39,7 @@
         <form id="start-form" class="card" autocomplete="off">
           <label class="field">
             <span>Jouw naam (of teamnaam)</span>
-            <input id="inp-name" type="text" maxlength="24" placeholder="Bijv. Sanne of Team Atlas" required>
+            <input id="inp-name" type="text" maxlength="24" placeholder="Alleen je voornaam, bijv. Sanne" required>
           </label>
           <label class="field">
             <span>Onderwerp</span>
@@ -69,6 +69,7 @@
             <select id="sb-filter" aria-label="Scorebord filteren"></select>
           </div>
           <p class="sb-period muted"></p>
+          <p class="sb-status"></p>
           <div id="sb-start"></div>
           <button id="btn-clear" class="btn-link" type="button">Scorebord wissen</button>
         </div>
@@ -161,6 +162,7 @@
         <div class="card">
           <div class="sb-head"><h2>🏆 Scorebord</h2><span id="sb-end-topic" class="muted"></span></div>
           <p class="sb-period muted"></p>
+          <p class="sb-status"></p>
           <div id="sb-end"></div>
         </div>
       </div>
@@ -168,12 +170,13 @@
   </main>
 
   <footer class="foot">
-    Gebaseerd op het topoboekje groep 7 &amp; 8 (2026–2027). Het scorebord begint na elke toets opnieuw en wordt alleen op dit apparaat bewaard.
+    Gebaseerd op het topoboekje groep 7 &amp; 8 (2026–2027). Het scorebord begint na elke toets opnieuw. Gebruik alleen je voornaam of een teamnaam.
   </footer>
 
   <script src="vendor/leaflet.js"></script>
   <script src="vendor/topojson-client.min.js"></script>
   <script src="vendor/countries-50m.js"></script>
+  <script src="config.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
