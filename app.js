@@ -136,7 +136,7 @@
   function show(name) {
     screens.forEach((s) => $("screen-" + s).classList.toggle("hidden", s !== name));
     $("topbar").classList.toggle("hidden", name === "start" || name === "end");
-    if (name !== "quiz") document.body.classList.remove("mode-hang");
+    if (name !== "quiz") document.body.classList.remove("mode-keys");
     window.scrollTo(0, 0);
     if (name === "quiz" && map) setTimeout(() => map.invalidateSize(), 30);
   }
@@ -230,7 +230,7 @@
     currentBounds = topicBounds(item.topicId);
     if (!currentBounds.contains([item.lat, item.lon])) currentBounds.extend([item.lat, item.lon]);
     map.invalidateSize();
-    map.fitBounds(currentBounds, { animate: false });
+    map.fitBounds(currentBounds, { animate: false, paddingBottomRight: [44, 44] });
   }
 
   function revealOnMap(item) {
@@ -367,7 +367,7 @@
       return showIntro();
     }
     const item = list[state.q];
-    document.body.classList.toggle("mode-hang", r.key === "hang");
+    document.body.classList.toggle("mode-keys", r.key === "hang" || r.key === "type");
     state.current = { item, firstTry: true, done: false };
     $("q-progress").textContent = "Vraag " + (state.q + 1) + " / " + list.length;
     $("q-topic").textContent = state.topicId === ALL_ID ? item.topicTitle : "";
@@ -466,8 +466,34 @@
   }
 
   // ---------- Round 2: hangman ----------
-  const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
   const baseLetter = (ch) => stripAccents(ch).toUpperCase();
+
+  // ---------- On-screen QWERTY keyboard ----------
+  const QWERTY = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"].map((r) => r.split(""));
+  const KEY_LABEL = { Backspace: "⌫", " ": "spatie", "-": "-", Enter: "Controleer ✓" };
+
+  function buildKeyboard(container, rows, onKey) {
+    container.innerHTML = "";
+    rows.forEach((keys) => {
+      const row = document.createElement("div");
+      row.className = "krow";
+      keys.forEach((k) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = KEY_LABEL[k] || k;
+        b.dataset.letter = k;
+        if (k === "Backspace") {
+          b.classList.add("wide");
+          b.setAttribute("aria-label", "Wissen");
+        }
+        if (k === " ") b.classList.add("space");
+        if (k === "Enter") b.classList.add("enter");
+        b.addEventListener("click", () => onKey(k));
+        row.appendChild(b);
+      });
+      container.appendChild(row);
+    });
+  }
 
   function renderHang(item) {
     const c = state.current;
@@ -480,22 +506,7 @@
         .map(baseLetter)
         .filter((ch) => /[A-Z]/.test(ch))
     );
-    const keys = $("hang-keys");
-    keys.innerHTML = "";
-    // Three rows (9 / 9 / 8 letters) so the keyboard always fits the screen width.
-    [LETTERS.slice(0, 9), LETTERS.slice(9, 18), LETTERS.slice(18)].forEach((rowLetters) => {
-      const row = document.createElement("div");
-      row.className = "krow";
-      rowLetters.forEach((L_) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.textContent = L_;
-        b.dataset.letter = L_;
-        b.addEventListener("click", () => guessLetter(L_));
-        row.appendChild(b);
-      });
-      keys.appendChild(row);
-    });
+    buildKeyboard($("hang-keys"), QWERTY, guessLetter);
     $("gallows").classList.remove("dead");
     $("hang-box").classList.remove("hidden");
     drawHang();
@@ -569,15 +580,30 @@
   }
 
   // ---------- Round 3: typing ----------
+  // On touch screens the on-screen keyboard replaces the device keyboard.
+  const TOUCH = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  const TYPE_ROWS = [QWERTY[0], QWERTY[1], QWERTY[2].concat("Backspace"), ["-", " ", "Enter"]];
+
+  function typeKey(k) {
+    const inp = $("type-input");
+    if (inp.disabled) return;
+    if (k === "Enter") return $("type-box").requestSubmit();
+    if (k === "Backspace") inp.value = inp.value.slice(0, -1);
+    else inp.value += inp.value ? k.toLowerCase() : k;
+    if (!TOUCH) inp.focus();
+  }
+
   function renderType() {
     const c = state.current;
     c.attempts = 0;
     const inp = $("type-input");
     inp.value = "";
     inp.disabled = false;
+    if (TOUCH) inp.setAttribute("inputmode", "none");
+    if (!$("type-keys").children.length) buildKeyboard($("type-keys"), TYPE_ROWS, typeKey);
     $("type-box").querySelectorAll("button").forEach((b) => (b.disabled = false));
     $("type-box").classList.remove("hidden");
-    setTimeout(() => inp.focus(), 50);
+    if (!TOUCH) setTimeout(() => inp.focus(), 50);
   }
 
   function checkTyped(e) {
@@ -607,10 +633,10 @@
       finishQuestion(false, "❌ Helaas. Het juiste antwoord is <b>" + esc(c.item.label) + "</b>.", "bad");
     } else if (close) {
       feedback("✏️ Bijna! Let goed op de spelling en probeer het nog één keer.", "warn");
-      $("type-input").select();
+      if (!TOUCH) $("type-input").select();
     } else {
       feedback("❌ Dat is het niet. Je mag het nog één keer proberen.", "bad");
-      $("type-input").select();
+      if (!TOUCH) $("type-input").select();
     }
   }
 
@@ -884,7 +910,7 @@
   $("btn-next").addEventListener("click", nextQuestion);
   $("type-box").addEventListener("submit", checkTyped);
   $("btn-giveup").addEventListener("click", giveUp);
-  $("btn-recenter").addEventListener("click", () => currentBounds && map.fitBounds(currentBounds));
+  $("btn-recenter").addEventListener("click", () => currentBounds && map.fitBounds(currentBounds, { paddingBottomRight: [44, 44] }));
   $("btn-quit").addEventListener("click", () => {
     if (confirm("Weet je zeker dat je wilt stoppen? Je score wordt dan niet bewaard.")) goHome();
   });

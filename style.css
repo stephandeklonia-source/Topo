@@ -180,8 +180,9 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .hang-lives { color: var(--muted); margin-top: 8px; font-weight: 700; }
 .keys { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; margin-top: 6px; min-width: 0; }
 .krow { display: flex; gap: 6px; justify-content: center; }
+/* QWERTY: every key is 1/10 of the width, rows are centred like a real keyboard */
 .keys button {
-  flex: 0 1 calc((100% - 8 * 6px) / 9); min-width: 0;
+  flex: 0 1 calc((100% - 9 * 6px) / 10); min-width: 0;
   background: #0f1830; color: var(--text); border: 2px solid var(--line); border-radius: 10px;
   padding: 9px 0; font-weight: 800; font-size: 1rem;
 }
@@ -189,11 +190,17 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .keys button.hit { background: rgba(47,208,138,.18); border-color: var(--green); color: var(--green); }
 .keys button.miss { background: rgba(255,93,108,.12); border-color: transparent; color: #7f8bb0; text-decoration: line-through; }
 .keys button:disabled { cursor: default; }
+.keys button.wide { flex-basis: calc((100% - 9 * 6px) / 10 * 1.6); }
+.keys button.space { flex-basis: 40%; font-size: .85rem; font-weight: 700; color: var(--muted); }
+.keys button.enter { flex-basis: 40%; background: var(--gold); color: #1b1300; border-color: var(--gold); }
+.keys button.enter:hover:not(:disabled) { filter: brightness(1.06); }
+.type .keys { margin-top: 10px; }
 
 /* Typing */
 .type input { font-size: 1.25rem; padding: 14px 16px; }
-.type-actions { display: flex; gap: 10px; margin-top: 10px; }
-.type-actions .btn-primary { flex: 1; }
+.type-row { display: flex; gap: 8px; }
+.type-row input { flex: 1; min-width: 0; }
+.type-row .btn-ghost { flex: none; padding: 8px 12px; font-size: .9rem; }
 
 /* Feedback */
 .feedback { margin: 16px 0 12px; padding: 12px 14px; border-radius: 12px; font-weight: 700; animation: pop .25s ease-out; }
@@ -252,12 +259,12 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
   .panel { position: static; }
   .q-text { font-size: 1.35rem; }
   /* Hangman on phones/tablets: smaller map so the keyboard fits on screen */
-  body.mode-hang .quiz { gap: 10px; }
-  body.mode-hang #map { height: clamp(140px, 27vh, 320px); min-height: 0; }
-  body.mode-hang .panel { padding: 12px 14px; }
-  body.mode-hang .q-meta { margin-bottom: 2px; }
-  body.mode-hang .q-text { font-size: 1.15rem; margin-bottom: 8px; }
-  body.mode-hang .feedback { margin: 10px 0 8px; }
+  body.mode-keys .quiz { gap: 10px; }
+  body.mode-keys #map { height: clamp(140px, 27vh, 320px); min-height: 0; }
+  body.mode-keys .panel { padding: 12px 14px; }
+  body.mode-keys .q-meta { margin-bottom: 2px; }
+  body.mode-keys .q-text { font-size: 1.15rem; margin-bottom: 8px; }
+  body.mode-keys .feedback { margin: 10px 0 8px; }
 }
 @media (max-width: 520px) {
   main { padding: 12px 16px; }
@@ -271,7 +278,11 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
   .hang-word { grid-row: 2; grid-column: 1 / -1; justify-content: center; }
   .hang-lives { margin-top: 4px; font-size: .9rem; }
   .keys, .krow { gap: 5px; }
-  .keys button { flex-basis: calc((100% - 8 * 5px) / 9); padding: 10px 0; font-size: .95rem; border-radius: 8px; }
+  .keys button { flex-basis: calc((100% - 9 * 5px) / 10); padding: 10px 0; font-size: .95rem; border-radius: 8px; }
+  .keys button.wide { flex-basis: calc((100% - 9 * 5px) / 10 * 1.6); }
+  .keys button.space, .keys button.enter { flex-basis: 40%; }
+  body.mode-keys .type input { font-size: 1.1rem; padding: 10px 12px; }
+  .type-row .btn-ghost { padding: 6px 10px; font-size: .8rem; }
   .topbar { padding: 8px 12px; gap: 6px; }
   .tb-left, .tb-right { gap: 6px; }
   .pill { font-size: .78rem; }
@@ -281,10 +292,10 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 }
 /* Very short phone screens (e.g. iPhone SE): squeeze hangman a bit more */
 @media (max-width: 900px) and (max-height: 620px) {
-  body.mode-hang #map { height: 22vh; }
-  body.mode-hang main { padding-top: 8px; }
-  body.mode-hang .q-text { font-size: 1.05rem; margin-bottom: 4px; }
-  body.mode-hang .hang { gap: 4px 12px; }
-  body.mode-hang #gallows { width: 50px; }
-  body.mode-hang .keys button { padding: 8px 0; }
+  body.mode-keys #map { height: 22vh; }
+  body.mode-keys main { padding-top: 8px; }
+  body.mode-keys .q-text { font-size: 1.05rem; margin-bottom: 4px; }
+  body.mode-keys .hang { gap: 4px 12px; }
+  body.mode-keys #gallows { width: 50px; }
+  body.mode-keys .keys button { padding: 8px 0; }
 }
