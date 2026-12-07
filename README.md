@@ -43,6 +43,10 @@ Let op: iedereen met de link kan een score insturen. Laat leerlingen alleen hun 
 Pas je later `Code.gs` aan, kies dan **Implementeren → Implementaties beheren → bewerken → Nieuwe versie**,
 dan blijft de URL hetzelfde.
 
+## Na een wijziging
+In `index.html` staat achter `style.css`, `app.js`, `data.js` en `config.js` een versienummer (`?v=...`).
+Verhoog dat nummer bij elke wijziging; dan halen browsers meteen de nieuwe bestanden op in plaats van een oude kopie.
+
 ## Bestanden
 - `index.html`, `style.css`, `app.js` – de quiz
 - `config.js` – instelling voor het online scorebord
