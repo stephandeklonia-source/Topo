@@ -256,19 +256,63 @@
     });
   }
 
+  const RECENT_KEY = "topoquiz.recent";
+
   function pickQuestions(pool, n) {
-    // Draw 3*n items, distinct as long as the pool allows, and give the hangman round
-    // the items with names that work well for hangman (letters, not too long).
-    let drawn = [];
-    while (drawn.length < n * 3) drawn = drawn.concat(shuffle(pool));
-    drawn = drawn.slice(0, n * 3);
-    const mc = drawn.slice(0, n);
-    const rest = drawn.slice(n);
+    // Goals:
+    //  1. Within a round every item appears at most once (unless the topic has fewer than n items).
+    //  2. Across the three rounds, items are used as evenly as possible.
+    //  3. When an item has to come back, it comes back as late as possible: never directly after itself.
+    //  4. Items from the previous game are used last, so "Nog een keer" feels different.
+    const recent = new Set(storage.get(RECENT_KEY, []));
     const goodForHang = (i) => norm(i.name).length >= 4 && i.name.length <= 22;
-    rest.sort((a, b) => (goodForHang(b) ? 1 : 0) - (goodForHang(a) ? 1 : 0));
-    const hang = shuffle(rest.slice(0, n));
-    const type = shuffle(rest.slice(n));
-    return { mc, hang, type };
+    const used = new Map(pool.map((i) => [i.id, 0]));
+    const sequence = []; // all questions so far, in play order
+
+    function chooseRound(roundKey) {
+      const chosen = [];
+      while (chosen.length < n) {
+        const inRound = new Set(chosen.map((i) => i.id));
+        let candidates = pool.filter((i) => !inRound.has(i.id));
+        if (!candidates.length) candidates = pool.slice(); // topic smaller than n: repeats are unavoidable
+        const rank = (i) =>
+          used.get(i.id) * 100 +
+          (roundKey === "hang" && !goodForHang(i) ? 10 : 0) +
+          (recent.has(i.id) ? 1 : 0);
+        const best = Math.min(...candidates.map(rank));
+        const pick = shuffle(candidates.filter((i) => rank(i) === best))[0];
+        chosen.push(pick);
+        used.set(pick.id, used.get(pick.id) + 1);
+      }
+      return orderRound(chosen);
+    }
+
+    // Try many orders and keep the one where repeated items are furthest apart.
+    function orderRound(items) {
+      let bestOrder = items;
+      let bestScore = -Infinity;
+      for (let attempt = 0; attempt < 200; attempt++) {
+        const order = shuffle(items);
+        const all = sequence.concat(order);
+        let minGap = Infinity;
+        const lastSeen = new Map();
+        all.forEach((item, idx) => {
+          if (lastSeen.has(item.id)) minGap = Math.min(minGap, idx - lastSeen.get(item.id));
+          lastSeen.set(item.id, idx);
+        });
+        if (minGap > bestScore) {
+          bestScore = minGap;
+          bestOrder = order;
+          if (minGap === Infinity) break;
+        }
+      }
+      sequence.push(...bestOrder);
+      return bestOrder;
+    }
+
+    const result = { mc: chooseRound("mc"), hang: chooseRound("hang"), type: chooseRound("type") };
+    storage.set(RECENT_KEY, [...new Set(sequence.map((i) => i.id))].slice(0, 60));
+    return result;
   }
 
   function startQuiz() {
