@@ -17,6 +17,13 @@ Het scorebord hoort bij de eerstvolgende toets: de dag na de toets is het weer l
 2. Kies bij *Source* **Deploy from a branch**, selecteer de branch en map `/ (root)` en klik **Save**.
 3. Na ongeveer een minuut staat de quiz op `https://<gebruikersnaam>.github.io/<repository>/`.
 
+## Installeren als app (Android)
+Open de quiz in Chrome of Brave op Android en tik op **📲 Installeer als app** op het beginscherm,
+of via het menu **⋮ → App installeren** / **Toevoegen aan startscherm**.
+De quiz staat dan met een eigen icoon op het startscherm, opent zonder adresbalk en start ook zonder internet
+(de achtergrondkaart en het online scorebord hebben wel internet nodig). Updates komen vanzelf binnen.
+Op iPhone/iPad: Safari → deelknop → **Zet op beginscherm**.
+
 ## Online scorebord (scores van iedereen)
 Zonder instelling bewaart de quiz de scores alleen op het eigen apparaat. Voor één scorebord voor
 de hele klas worden de scores opgeslagen in een Google Spreadsheet van de leerkracht.
@@ -49,6 +56,7 @@ Verhoog dat nummer bij elke wijziging; dan halen browsers meteen de nieuwe besta
 
 ## Bestanden
 - `index.html`, `style.css`, `app.js` – de quiz
+- `manifest.webmanifest`, `sw.js`, `icons/` – maken de quiz installeerbaar als app
 - `config.js` – instelling voor het online scorebord
 - `google-apps-script/Code.gs` – script voor het Google Spreadsheet (online scorebord)
 - `data.js` – alle topo-onderwerpen, antwoorden en coördinaten (hier kun je dingen toevoegen of aanpassen)

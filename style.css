@@ -82,6 +82,7 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 /* ---------- Start ---------- */
 .hero { text-align: center; padding: 18px 0 26px; }
 .hero h1 { font-size: clamp(2.6rem, 8vw, 4.4rem); color: var(--gold); text-shadow: 0 4px 0 #6b4c00, 0 10px 30px rgba(0,0,0,.4); }
+.install { margin-top: 14px; }
 .hero .lead { color: var(--muted); font-size: 1.1rem; margin: 8px 0 0; }
 .hero-badge {
   display: inline-block; background: rgba(255,197,61,.12); color: var(--gold);

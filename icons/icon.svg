@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="30%" cy="20%" r="90%"><stop offset="0" stop-color="#2a4383"/><stop offset="1" stop-color="#101a33"/></radialGradient>
+    <clipPath id="globe"><circle cx="256" cy="270" r="150"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="110" fill="url(#bg)"/>
+  <g transform="translate(256 270) scale(1) translate(-256 -270)">
+    <circle cx="256" cy="270" r="150" fill="#5aa9ff"/>
+    <g clip-path="url(#globe)" fill="#2fd08a">
+      <path d="M150 170c40-20 90-25 120 5s10 60-20 70-55 40-40 75-30 50-60 30-40-80-30-120 0-45 30-60z"/>
+      <path d="M300 150c35 5 70 30 85 60s-10 40-40 35-40 20-30 50 10 70-30 85-40-30-30-70-30-60-10-95 20-70 55-65z"/>
+    </g>
+    <circle cx="256" cy="270" r="150" fill="none" stroke="#ffc53d" stroke-width="16"/>
+    <ellipse cx="256" cy="270" rx="60" ry="150" fill="none" stroke="#ffc53d" stroke-width="8" opacity=".55"/>
+    <line x1="106" y1="270" x2="406" y2="270" stroke="#ffc53d" stroke-width="8" opacity=".55"/>
+    <path d="M330 92c-38 0-66 29-66 64 0 48 66 112 66 112s66-64 66-112c0-35-28-64-66-64z" fill="#ff5d6c" stroke="#fff" stroke-width="12"/>
+    <circle cx="330" cy="156" r="22" fill="#fff"/>
+  </g>
+</svg>

@@ -944,4 +944,23 @@
   });
 
   setupStart();
+
+  // ---------- Installable app (PWA) ----------
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+  let installPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    installPrompt = e;
+    $("btn-install").classList.remove("hidden");
+  });
+  window.addEventListener("appinstalled", () => $("btn-install").classList.add("hidden"));
+  $("btn-install").addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    $("btn-install").classList.add("hidden");
+  });
 })();
